@@ -1,11 +1,11 @@
 {
   "username": "_Kevinzin_tuga_",
   "profileUrl": "https://www.curseforge.com/members/_kevinzin_tuga_/projects",
-  "downloads": 119,
+  "downloads": 121,
   "followers": 0,
   "projects": 1,
-  "autolootDownloads": 119,
-  "updatedAt": "2026-11-29T07:27:03.904Z",
+  "autolootDownloads": 121,
+  "updatedAt": "2026-11-29T13:13:49.520Z",
   "history": [
     {
       "date": "2026-11-22",
@@ -46,6 +46,12 @@
     {
       "date": "2026-11-29",
       "downloads": 119,
+      "followers": 0,
+      "projects": 1
+    },
+    {
+      "date": "2026-11-29",
+      "downloads": 121,
       "followers": 0,
       "projects": 1
     }

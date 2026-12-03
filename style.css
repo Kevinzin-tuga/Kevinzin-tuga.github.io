@@ -362,3 +362,46 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible {
   .email-contact,.project-icon,.cf-card-icon,.email-icon,.btn,.nav-tab,.filter-btn,
   .text-link,.email-copy a { transition: none !important; }
 }
+
+
+/* Organized technology and Minecraft version groups in project cards. */
+.version-groups{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  gap:12px 20px;
+  width:100%;
+  margin-top:auto;
+  padding-top:2px;
+}
+.version-group{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  min-width:0;
+}
+.version-label{
+  color:#a9a9a9;
+  font:500 .54rem var(--mono);
+  letter-spacing:.11em;
+  line-height:1.4;
+}
+.version-group .chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0;
+}
+.version-group .chips i{
+  white-space:nowrap;
+  padding:4px 8px;
+  font-size:.59rem;
+}
+.cf-info-card .version-groups{
+  margin:18px 0 0;
+  gap:12px 18px;
+}
+@media(max-width:600px){
+  .version-groups{gap:11px 16px}
+}

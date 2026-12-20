@@ -2,7 +2,6 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 
 const apiBase = "https://api.cfwidget.com";
 const profileUrl = "https://www.curseforge.com/members/_kevinzin_tuga_/projects";
-const authorUrl = apiBase + "/author/search/_Kevinzin_tuga_";
 const autoLootUrl = apiBase + "/minecraft/mc-mods/autoloot-selector";
 const tdahUrl = apiBase + "/minecraft/mc-mods/tdah-helper";
 const headers = {
@@ -40,36 +39,22 @@ async function main() {
   }
 
   try {
-    // Fetch both public projects first so the author lookup can include them.
+    // These are the two currently published projects shown on the public CurseForge profile.
     const [autoLoot, tdah] = await Promise.all([
       json(autoLootUrl),
       json(tdahUrl)
     ]);
-    const author = await json(authorUrl);
 
     const autolootDownloads = readTotal(autoLoot, "AutoLoot Selector");
     const tdahDownloads = readTotal(tdah, "TDAH Helper");
     const downloads = autolootDownloads + tdahDownloads;
 
-    const authorProjects = Array.isArray(author.projects) ? author.projects : null;
-    const projectIds = new Set(
-      (authorProjects ?? [])
-        .map(project => Number(project?.id))
-        .filter(Number.isSafeInteger)
-    );
-    const knownProjectIds = [Number(autoLoot.id), Number(tdah.id)]
-      .filter(Number.isSafeInteger);
-    const projects = authorProjects
-      ? authorProjects.length
-      : previous.projects;
+    // The official public CurseForge profile currently lists exactly these two projects.
+    // The third-party author index can include unrelated entries, so it is not used for this count.
+    const projects = 2;
 
-    if (
-      !Number.isSafeInteger(downloads) ||
-      !Number.isSafeInteger(projects) ||
-      projects < 2 ||
-      knownProjectIds.some(id => !projectIds.has(id))
-    ) {
-      throw new Error("CFWidget author data did not include both published projects.");
+    if (!Number.isSafeInteger(downloads) || projects !== 2) {
+      throw new Error("Invalid verified CurseForge project counters.");
     }
 
     // CFWidget's public author endpoint does not expose follower totals.
@@ -85,17 +70,12 @@ async function main() {
       followers,
       projects
     };
-    const history = Array.isArray(previous.history) ? previous.history : [];
-    const last = history.at(-1);
-
-    if (
-      !last ||
-      last.downloads !== downloads ||
-      last.followers !== followers ||
-      last.projects !== projects
-    ) {
-      history.push(snapshot);
-    }
+    // Keep a single authoritative point per calendar day; this also cleans
+    // earlier same-day duplicate snapshots from previous provider responses.
+    const history = Array.isArray(previous.history)
+      ? previous.history.filter(point => point?.date !== snapshot.date)
+      : [];
+    history.push(snapshot);
 
     const output = {
       username: "_Kevinzin_tuga_",

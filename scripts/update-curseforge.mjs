@@ -18,9 +18,11 @@ async function page(url) {
     .replace(/\s+/g, " ");
 }
 function count(text, label) {
-  const match = text.match(new RegExp("(\\d[\\d,.]*\\s*[KMB]?)\\s+" + label, "i"));
-  if (!match) return null;
-  const raw = match[1].replace(/,/g, "");
+  const beforeLabel = text.match(new RegExp("(\\d[\\d,.]*\\s*[KMB]?)\\s+" + label, "i"));
+  const afterLabel = text.match(new RegExp(label + "\\s*[:\\-]?\\s*(\\d[\\d,.]*\\s*[KMB]?)", "i"));
+  const value = beforeLabel?.[1] ?? afterLabel?.[1];
+  if (!value) return null;
+  const raw = value.replace(/,/g, "");
   const suffix = raw.slice(-1).toUpperCase();
   const n = parseFloat(raw);
   return Number.isFinite(n) ? Math.round(n * ({K:1e3,M:1e6,B:1e9}[suffix] || 1)) : null;
@@ -32,7 +34,7 @@ const [profile, followersPage, autoLootPage, tdahPage] = await Promise.all([
 ]);
 const downloads = count(profile, "Downloads");
 const followers = count(followersPage, "Followers") ?? count(profile, "Followers") ?? previous.followers ?? null;
-const projectMatch = profile.match(/Projects\\s*\\(\\s*(\\d[\\d,.]*)\\s*\\)/i);
+const projectMatch = profile.match(/Projects\s*\(\s*(\d[\d,.]*)\s*\)/i);
 const projects = projectMatch ? Number(projectMatch[1].replace(/,/g, "")) : count(profile, "Projects");
 const autolootDownloads = count(autoLootPage, "Downloads") ?? previous.autolootDownloads ?? null;
 const tdahDownloads = count(tdahPage, "Downloads") ?? previous.tdahDownloads ?? null;

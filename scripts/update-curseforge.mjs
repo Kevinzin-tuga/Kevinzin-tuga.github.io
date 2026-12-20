@@ -57,7 +57,7 @@ async function main() {
       throw new Error("Invalid verified CurseForge project counters.");
     }
 
-    // CFWidget's public author endpoint does not expose follower totals.
+    // CFWidget's public project endpoints do not expose follower totals.
     // Keep the last value verified on the CurseForge followers page.
     const followers = Number.isSafeInteger(previous.followers)
       ? previous.followers
@@ -100,17 +100,38 @@ async function main() {
       tdahDownloads
     });
   } catch (error) {
-    // GitHub Actions runners are blocked by CurseForge's public site (HTTP 403).
-    // If CFWidget is temporarily unavailable too, preserve the last verified snapshot
-    // instead of replacing it with zeros or failing the whole workflow.
+    // When CFWidget is temporarily unavailable, retain the last verified download
+    // counters while keeping the official public project count and daily history correct.
     if (
       Number.isSafeInteger(previous.downloads) &&
-      Number.isSafeInteger(previous.projects) &&
       Number.isSafeInteger(previous.autolootDownloads) &&
       Number.isSafeInteger(previous.tdahDownloads)
     ) {
+      const updatedAt = previous.updatedAt || new Date().toISOString();
+      const date = updatedAt.slice(0, 10);
+      const followers = Number.isSafeInteger(previous.followers)
+        ? previous.followers
+        : null;
+      const history = Array.isArray(previous.history)
+        ? previous.history.filter(point => point?.date !== date)
+        : [];
+      history.push({
+        date,
+        downloads: previous.downloads,
+        followers,
+        projects: 2
+      });
+      const output = {
+        ...previous,
+        followers,
+        projects: 2,
+        updatedAt,
+        history: history.slice(-180)
+      };
+      await mkdir("data", { recursive: true });
+      await writeFile("data/curseforge.json", JSON.stringify(output, null, 2) + "\n");
       console.warn("Could not refresh CurseForge counters:", error.message);
-      console.warn("Keeping the last verified counters; no data was overwritten.");
+      console.warn("Kept verified downloads and corrected the public project count to 2.");
       return;
     }
     throw error;

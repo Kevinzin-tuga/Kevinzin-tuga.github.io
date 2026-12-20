@@ -33,13 +33,13 @@ function renderDownloadsChart(history){
 }
 fetch("data/curseforge.json?"+Date.now()).then(r=>{if(!r.ok)throw Error("Dados indisponíveis");return r.json()}).then(d=>{
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
- set("total-downloads",fmt(d.downloads));set("total-followers",fmt(d.followers));set("total-projects",fmt(d.projects));set("autoloot-downloads",fmt(d.autolootDownloads));
+ set("total-downloads",fmt(d.downloads));set("total-followers",fmt(d.followers));set("total-projects",fmt(d.projects));set("autoloot-downloads",fmt(d.autolootDownloads));set("tdah-downloads",fmt(d.tdahDownloads));
  const updated=d.updatedAt?dateFmt(d.updatedAt):"Sem dados";set("last-update",updated);set("sync-status",updated);set("followers-source",d.followers==null?"INDISPONÍVEL":"PÚBLICO");
  const history=Array.isArray(d.history)?d.history.filter(x=>x&&x.downloads!==null&&x.downloads!==undefined&&x.downloads!==""&&Number.isFinite(Number(x.downloads))&&typeof x.date==="string"&&x.date.trim()):[];
  set("history-range",history.length+" registo"+(history.length===1?"":"s")+" guardado"+(history.length===1?"":"s"));
  renderDownloadsChart(history);
 }).catch(()=>{
- document.querySelectorAll("#total-downloads,#total-followers,#total-projects,#autoloot-downloads,#last-update").forEach(el=>el.textContent="—");
+ document.querySelectorAll("#total-downloads,#total-followers,#total-projects,#autoloot-downloads,#tdah-downloads,#last-update").forEach(el=>el.textContent="—");
  const s=document.getElementById("sync-status");if(s)s.textContent="Dados temporariamente indisponíveis";
  const c=document.getElementById("downloads-chart");if(c)c.innerHTML='<div class="chart-empty"><strong>Não foi possível carregar os dados</strong><small>Tenta atualizar a página dentro de momentos.</small></div>';
 });

@@ -6,7 +6,7 @@
   "projects": 2,
   "autolootDownloads": 166,
   "tdahDownloads": 11,
-  "updatedAt": "2026-12-25T22:55:35.143Z",
+  "updatedAt": "2026-12-26T05:53:33.644Z",
   "history": [
     {
       "date": "2026-11-22",
@@ -100,6 +100,12 @@
     },
     {
       "date": "2026-12-25",
+      "downloads": 177,
+      "followers": 0,
+      "projects": 2
+    },
+    {
+      "date": "2026-12-26",
       "downloads": 177,
       "followers": 0,
       "projects": 2
